@@ -9,6 +9,11 @@
     - [最短路径](#最短路径)
     - [最小生成树](#最小生成树)
 - [08-Sorting](#08-sorting)
+    - [简单排序算法](#简单排序算法)
+    - [归并排序](#归并排序)
+    - [快速排序](#快速排序)
+    - [分配排序](#分配排序)
+- [09-文件管理与外排序](#09-文件管理与外排序)
 
 
 ## 07-Graph
@@ -271,3 +276,229 @@ $$dist^{(k)}[u][v]=\min(dist^{(k-1)}[u][v], dist^{(k-1)}[u][k]+dist^{(k-1)}[k][v
 ## 08-Sorting
 ### 简单排序算法
 **冒泡排序（Bubble Sort）**：从前往后比较相邻的两个元素，前者大就交换。一趟走完，最大的元素像气泡一样“冒”到末尾；对剩下的前 $n-1$ 个元素重复，直到全部有序。
+```cpp
+void bubble_sort(std::vector<int>& arr) {
+    const int n = arr.size();
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (arr[j] > arr[j + 1]) {
+                std::swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break; // 如果某轮没有发生交换，说明已经有序
+    }
+}
+```
+时间复杂度：最好 $O(n)$，最坏 $O(n^2)$，平均 $O(n^2)$。空间复杂度：$O(1)$。稳定。
+
+**选择排序（Selection Sort）**：每一趟从未排序的元素中选择最小的元素放到已排序的末尾。
+```cpp
+void selection_sort(std::vector<int>& arr) {
+    const int n = arr.size();
+    for (int i = 0; i < n - 1; ++i) {
+        int min_index = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (arr[j] < arr[min_index]) min_index = j;
+        }
+        std::swap(arr[i], arr[min_index]);
+    }
+}
+```
+时间复杂度均为 $O(n^2)$。空间复杂度：$O(1)$。不稳定。
+
+**插入排序（Insertion Sort）**：像打扑克牌时理牌。把第一个元素看作有序区，之后每次取无序区的第一个元素，在有序区中从右往左找到它的位置插进去。
+```cpp
+void insertion_sort(std::vector<int>& arr) {
+    const int n = arr.size();
+    for (int i = 1; i < n; ++i) {
+        const int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            --j;
+        }
+        arr[j + 1] = key;
+    }
+}
+```
+时间复杂度：最好 $O(n)$，最坏 $O(n^2)$，平均 $O(n^2)$。更精确的说为 $O(n+d)$，其中 $d$ 是逆序对的个数。空间复杂度：$O(1)$。稳定。
+
+插入排序在小规模、基本有序的情况下表现良好。可以用作更复杂排序算法的子过程。
+
+**希尔排序（Shell Sort）**：插入排序的改进版。插入排序只能一步步挪动，希尔排序选取一个增量序列 $t_1>t_2>\ldots>t_k=1$，对每个增量 $t_i$，让所有相隔 $t_i$ 的元素组成一个子序列，对每个子序列进行插入排序。最后一趟增量为 $1$，就是普通的插入排序。
+```cpp
+void shell_sort(std::vector<int>& arr, const std::vector<int>& gaps) {
+    const int n = arr.size();
+    for (int gap : gaps) {
+        for (int i = gap; i < n; ++i) {
+            const int key = arr[i];
+            int j = i;
+            while (j >= gap && arr[j - gap] > key) {
+                arr[j] = arr[j - gap];
+                j -= gap;
+            }
+            arr[j] = key;
+        }
+    }
+}
+```
+希尔排序的时间复杂度会取决于增量序列的选择。使用 shell 原始增量序列 $n/2, n/4, \ldots, 1$，最坏时间复杂度为 $O(n^2)$。
+使用 Hibbard 增量序列 $1, 3, 7, \ldots, 2^k-1$，最坏时间复杂度为 $O(n^{3/2})$。
+使用 Pratt 增量序列，时间复杂度为 $O(n\log^2 n)$。使用 Tokuda 增量序列，时间复杂度为 $O(n^{1.25})$。
+已有序列的希尔排序时间复杂度为 $O(n\log n)$。空间复杂度：$O(1)$。不稳定。
+
+### 归并排序
+自顶向下的归并排序是一种分治算法。将序列分为两半，分别排序后再合并。递归的终止条件是子序列长度为 $1$。
+为防止每层复制数据传递新列表，我们引入辅助数组 `buf`。
+```cpp
+// 合并 arr[left, mid) 和 arr[mid, right) 到 buf[left, right)
+void merge(std::vector<int>& arr, std::vector<int>& buf, int left, int mid, int right) {
+    int i = left, j = mid, k = left;
+    while (i < mid && j < right) buf[k++] = (arr[j] < arr[i]) ? arr[j++] : arr[i++];
+    while (i < mid) buf[k++] = arr[i++];
+    while (j < right) buf[k++] = arr[j++];
+    for (int l = left; l < right; ++l) arr[l] = buf[l];
+}
+void merge_sort(std::vector<int>& arr, std::vector<int>& buf, int left, int right) {
+    if (right - left <= 1) return;
+    int mid = left + (right - left) / 2;
+    merge_sort(arr, buf, left, mid);
+    merge_sort(arr, buf, mid, right);
+    merge(arr, buf, left, mid, right);
+}
+```
+时间复杂度均为 $T(n)=2T(n/2)+O(n)$，解得 $T(n)=O(n\log n)$。空间复杂度为 $O(n)$。稳定。
+
+优化点如下：
+- 当子序列长度小于某个阈值时，使用插入排序代替归并排序。
+- 当 `arr[mid-1] <= arr[mid]` 时，说明两段已经有序，无需合并。
+- Sedgewick 的哨兵归并。
+
+也有不依赖递归的实现方式：
+```cpp
+void merge_sort(std::vector<int>& arr) {
+    const int n = arr.size();
+    std::vector<int> buf(n);
+    for (int width = 1; width < n; width *= 2) {
+        for (int lo = 0; lo + width < n; lo += 2 * width) {
+            int mid = lo + width;
+            int hi = std::min(lo + 2 * width, n);
+            int i = lo, j = mid, k = lo;
+            while (i < mid && j < hi) buf[k++] = (arr[j] < arr[i]) ? arr[j++] : arr[i++];
+            while (i < mid) buf[k++] = arr[i++];
+            while (j < hi) buf[k++] = arr[j++];
+            std::copy(buf.begin() + lo, buf.begin() + hi, arr.begin() + lo);
+        }
+    }
+}
+```
+归并排序可以用来对逆序对进行计数。每次合并时，若 `arr[i] > arr[j]`，则说明 `arr[i]` 和 `arr[j]` 之间的所有元素都比 `arr[j]` 大，因此逆序对的数量增加 `mid - i`。
+
+在链表上的排序，归并排序是最优的选择。因为链表不支持随机访问，快速排序和堆排序都不适合。归并排序可以在 $O(n\log n)$ 时间内完成，并且只需要 $O(1)$ 的额外空间（如果使用递归则需要 $O(\log n)$ 的栈空间）。
+
+先使用快慢指针找到链表的中点，然后递归地对两半进行归并排序，最后合并两个有序链表。
+
+对于 k 路归并，我们可以维护一个堆来储存每个有序子序列的当前最小元素。每次从堆中取出最小元素，并将其所在的子序列的下一个元素加入堆。重复这个过程，直到所有子序列都被合并。
+
+### 快速排序
+快速排序也是一种分治算法。选择一个基准元素，将序列划分为两部分，一部分小于基准元素，另一部分大于基准元素，然后对这两部分递归地进行快速排序。把基准放到最终位置并返回它的下标。
+
+第一种写法是 Hoare 式的成对交换，用 left 从左向右扫描找到第一个大于基准元素的元素，right 从右向左扫描找到第一个小于基准元素的元素，然后交换它们。指针交错时，right 指向最后一个不大于基准元素的元素，交换基准元素和 right 指向的元素。
+```cpp
+int partition(std::vector<int>& arr, int lo, int hi) {
+    int pivot = arr[lo];
+    int left = lo + 1, right = hi;
+    while (true) {
+        while (left <= right && arr[left] <= pivot) ++left;
+        while (left <= right && arr[right] >= pivot) --right;
+        if (left > right) break;
+        std::swap(arr[left], arr[right]);
+    }
+    std::swap(arr[lo], arr[right]);
+    return right;
+}
+```
+
+第二种写法是 Lomuto 分割法，单向扫描。使用末元素当基准元素，慢指针 boundary 和快指针 i 从左向右扫描，遇到小于基准元素的元素就与 boundary 交换，boundary 向右移动一位。扫描结束后，把基准元素和 boundary 交换。
+```cpp
+int partition(std::vector<int>& arr, int lo, int hi) {
+    int pivot = arr[hi];
+    int boundary = lo;
+    for (int i = lo; i < hi; ++i) {
+        if (arr[i] < pivot) std::swap(arr[i], arr[boundary++]);
+    }
+    std::swap(arr[boundary], arr[hi]);
+    return boundary;
+}
+```
+
+时间复杂度：最好 $O(n\log n)$，最坏 $O(n^2)$，平均 $O(n\log n)$。空间复杂度为 $O(\log n)$。不稳定。
+
+假设我们只需要找到第 k 小的元素，而不需要对整个数组排序。我们可以使用 **快速选择算法（Quickselect）** ，它是快速排序的一个变种。快速选择的基本思想是：
+选择一个基准元素，并将数组进行三路划分，划分为小于基准元素、等于基准元素和大于基准元素的三部分。然后根据 k 的位置决定下一步：
+- 如果 k 小于小于基准元素部分的大小，则在小于基准元素部分递归查找。
+- 如果 k 在等于基准元素部分，则直接返回基准元素。
+- 如果 k 大于小于基准元素部分的大小，则在大于基准元素部分递归查找，调整 k 的值。
+
+树排序是将元素插入到二叉搜索树中，然后进行中序遍历得到有序序列。时间复杂度为 平均 $O(n\log n)$，最坏 $O(n^2)$，若采用 cpp 的 multiset（红黑树）或 AVL 树则最坏时间复杂度为 $O(n\log n)$，空间复杂度为 $O(n)$。稳定。
+
+### 分配排序
+可以证明出来，基于比较的排序算法的时间复杂度下界为 $O(n\log n)$。因此我们需要使用非比较的排序算法：
+把算法的执行逻辑画成一个决策树，每个叶子节点对应一个可能的排列。对于 n 个不同的元素，决策树至少有 $n!$ 个叶子节点，因此决策树的高度至少为 $\log(n!)$，即 $\Omega(n\log n)$。
+
+计数排序是当整数且范围不大时的排序算法。统计每个元素出现的次数，然后按顺序输出。
+```cpp
+void counting_sort(std::vector<int>& arr, int max_value) {
+    std::vector<int> count(max_value + 1, 0);
+    for (int num : arr) ++count[num];
+    int index = 0;
+    for (int i = 0; i <= max_value; ++i) {
+        while (count[i]-- > 0) arr[index++] = i;
+    }
+}
+```
+时间复杂度为 $O(n+k)$，空间复杂度为 $O(k)$，其中 $k$ 是最大值。稳定。
+
+桶排序是将元素分到不同的桶中，每个桶内使用其他排序算法排序，最后按顺序输出。时间复杂度为 $O(n+k)$，空间复杂度为 $O(n+k)$，其中 $k$ 是桶的数量。稳定。
+
+基数排序是指，当值域较大时，将元素按位数分组，从低位到高位依次排序。每一位使用稳定的排序算法（如计数排序）进行排序。时间复杂度为 $O(d(n+k))$，空间复杂度为 $O(n+k)$，其中 $d$ 是最大位数，$k$ 是每一位的取值范围。稳定。
+
+```python
+def radix_sort(arr):
+    digits = len(str(max(arr)))
+    for d in range(digits):
+        buckets = [[] for _ in range(10)]
+        for num in arr:
+            digit = (num // (10 ** d)) % 10
+            buckets[digit].append(num)
+        arr = [num for bucket in buckets for num in bucket]
+    return arr
+```
+
+## 09-文件管理与外排序
+外排序分为两个阶段：
+1. 生成初始归并段（顺串）：分批读入数据，在内存中排序，再写回磁盘。
+2. 多次归并：把已经有序的小文件合并成越来越大的有序文件。
+
+假设每个顺串数量为 $M$，每次归并 $k$ 个顺串，则归并的趟数为 $\lceil \log_k M \rceil$。
+
+于是我们可以减少顺串的数量或增加每次归并的顺串数量来减少归并的趟数。
+### 置换选择排序
+普通分批排序存在一个问题：如果内存只能放 $M$ 条记录，那么每个初始顺串最多只有 $M$ 条记录。置换选择排序维护一个最小堆。边输出数据，边从磁盘读入新的数据，若新数据大于堆顶元素，则将其加入堆中，否则将其冻结放入下一个顺串中。这样可以生成比内存容量更长的顺串。
+
+顺串平均长度为 $2M$。
+
+### 多路归并
+假设文件有 $N$ 条记录，每页容纳 $B$ 条记录，归并趟数为 $h$，则 IO 次数约为：
+$$2\left\lceil \frac{N}{B} \right\rceil (h+1)$$
+归并时最佳归并树为哈夫曼树，也就是每次选取最小的 $k$ 个顺串进行归并。
+
+在进行 $k$ 路归并时，如果每次都遍历每个顺串的最小元素来找到最小值消耗太大。引入选择树/竞赛树。
+
+**赢者树** 的叶子节点为每个顺串的索引，内部节点存储两个子节点中较小的元素对应的树的索引。根节点存储所有顺串中最小的元素对应的索引。每次输出根节点的元素后，从该顺串中取出下一个元素，并沿着路径更新树。
+
+**败者树** 不同在于内部节点存储两个子节点中较大的元素对应的树的索引。根节点存储所有顺串中最小的元素对应的索引。
+
+当冠军被替换时，只需要比较替换者和先前冠军所战胜的败者，一路往上即可。
