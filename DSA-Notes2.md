@@ -20,6 +20,7 @@
     - [线性表的检索](#线性表的检索)
     - [集合的检索](#集合的检索)
     - [散列方法](#散列方法)
+- [Tips](#Tips)
 
 
 
@@ -576,3 +577,188 @@ $$d_i=(h(k)+p(k,i)) \mod m$$
 线性探查为：$p(k,i)=i$，即发生冲突时，依次检查下一个位置。容易产生聚集现象。
 
 可以令 $p(k, i)=ci$ 为固定步长，需要满足 $\gcd(c,m)=1$，否则可能无法访问到所有位置。
+
+
+## Tips
+1. 归并排序的时候，如果想要保证稳定性，归并时，若两个元素相等，应该先放左边的元素。
+2. 数据量大的时候记得开 `long long`，避免溢出。
+
+### STL
+```cpp
+// 快速输入输出
+std::ios::sync_with_stdio(false);
+std::cin.tie(nullptr);
+
+// 动态数组
+vector<int> vec(num, val); // 初始化大小为 num，值为 val 的 vector
+vector<int> vec2(vec); // 复制 vec 的内容到 vec2
+vec.push_back(x); // 在末尾添加元素 x
+vec.pop_back(); // 删除末尾元素
+vec.front(); // 返回第一个元素
+vec.back(); // 返回最后一个元素
+vec[i] // 返回第 i 个元素
+vec.size() // 返回 vector 的大小
+vec.empty() // 判断 vector 是否为空
+vec.clear() // 清空 vector
+vec.resize(num, val) // 改变 vector 的大小为 num，若增大则新元素值为 val
+vec.reserve(num) // 改变 vector 的容量为 num，若增大则不改变大小
+
+vec.assign(num, val) // 将 vector 的大小改变为 num，所有元素值为 val
+vec.insert(vec.begin() + i, val) // 在第 i 个位置插入元素 val
+vec.erase(vec.begin() + i) // 删除第 i 个元素
+vec.erase(vec.begin() + i, vec.begin() + j) // 删除第 i 到 j-1 个元素
+
+// 栈
+stack<int> stk; // 初始化一个空栈
+stk.push(x); // 入栈元素 x
+stk.pop(); // 出栈
+stk.top(); // 返回栈顶元素
+stk.empty(); // 判断栈是否为空
+stk.size(); // 返回栈的大小
+
+// 队列
+queue<int> q; // 初始化一个空队列
+q.push(x); // 入队元素 x
+q.front(); // 返回队首元素
+q.back(); // 返回队尾元素
+q.pop(); // 出队
+q.empty(); // 判断队列是否为空
+q.size(); // 返回队列的大小
+
+// 双端队列
+deque<int> dq; // 初始化一个空双端队列
+q.push_back(x); // 在队尾添加元素 x
+q.push_front(x); // 在队首添加元素 x
+q.pop_back(); // 删除队尾元素
+q.pop_front(); // 删除队首元素
+q.front(); // 返回队首元素
+q.back(); // 返回队尾元素
+q[i] // 返回第 i 个元素
+q.empty() // 判断双端队列是否为空
+q.size() // 返回双端队列的大小
+q.clear() // 清空双端队列
+
+// 双向链表
+list<int> lst; // 初始化一个空双向链表
+lst.push_back(x); // 在链表末尾添加元素 x
+lst.push_front(x); // 在链表开头添加元素 x
+lst.pop_back(); // 删除链表末尾元素
+lst.pop_front(); // 删除链表开头元素
+lst.insert(it, x) // 在迭代器 it 指向的位置插入元素 x
+lst.erase(it) // 删除迭代器 it 指向的元素
+lst.remove(x) // 删除链表中所有值为 x 的元素
+lst.sort(); // 对链表进行排序
+lst.reverse(); // 反转链表
+lst.unique(); // 删除链表中连续重复的元素
+
+// 优先队列
+priority_queue<int> pq; // 初始化一个空优先队列，默认大顶堆
+priority_queue<int, vector<int>, greater<int>> pq; // 初始化一个空优先队列，小顶堆
+priority_queue<int, vector<int>, decltype(cmp)> pq(cmp); // 初始化一个空优先队列，自定义比较函数 auto cmp = [](int a, int b) { return a > b; };
+
+// 集合
+set<int> st; // 初始化一个空有序集合
+set<int, greater<int>> st; // 初始化一个空有序集合，按降序排列
+st.insert(x); // 插入元素 x
+st.erase(x); // 删除元素 x
+st.count(x) // 判断元素 x 是否存在，存在返回 1，不存在返回 0
+st.find(x) // 查找元素 x，返回迭代器，不存在则返回 st.end()
+s.size() // 返回集合大小
+s.empty() // 判断集合是否为空
+s.clear() // 清空集合
+
+*s.begin() // 返回集合中最小的元素
+*s.rbegin() // 返回集合中最大的元素
+
+unordered_set<int> ust; // 初始化一个空无序集合，底层使用哈希表
+
+multiset<int> mst; // 初始化一个空多重集合
+mst.erase(x) // 删除所有值为 x 的元素
+auto it = mst.find(x); if (it != mst.end()) mst.erase(it); // 删除一个值为 x 的元素
+mst.upper_bound(*it) // 返回第一个严格大于 it 指向元素的迭代器，遍历时使用它防止重复遍历相同元素
+
+// 映射
+map<int, int> mp; // 初始化一个空映射
+mp[x] = y; // 插入键值对 (x, y)
+mp.insert({x, y}); // 插入键值对 (x, y)
+mp.erase(x); // 删除键为 x 的元素
+mp.count(x) // 判断键为 x 的元素是否存在，存在返回 1，不存在返回 0
+mp.find(x) // 查找键为 x 的元素，返回迭代器，不存在则返回 mp.end()
+for (auto& [key, value] : mp) { /* 遍历键值对 */ } // C++17 结构化绑定遍历映射
+
+unordered_map<int, int> ump; // 初始化一个空无序映射，底层使用哈希表
+
+// 对和元组
+pair<int, int> p = {x, y}; // 初始化一个键值对 (x, y)
+p.first // 返回键
+p.second // 返回值
+auto p = make_pair(x, y); // 初始化一个键值对 (x, y)
+auto [key, value] = p; // C++17 结构化绑定
+
+tuple<int, int, int> t = {x, y, z}; // 初始化一个三元组 (x, y, z)
+get<0>(t) // 返回第一个元素
+get<1>(t) // 返回第二个元素
+get<2>(t) // 返回第三个元素
+auto [x, y, z] = t; // C++17 结构化绑定
+
+// 字符串
+string str = "hello"; // 初始化一个字符串
+str.size() // 返回字符串长度
+str.empty() // 判断字符串是否为空
+str.clear() // 清空字符串
+str.front() // 返回字符串第一个字符
+str.back() // 返回字符串最后一个字符
+str += " world"; // 拼接字符串
+str.push_back('!'); // 在字符串末尾添加字符
+str.pop_back(); // 删除字符串末尾字符
+str.substr(pos, len) // 返回从 pos 开始长度为 len 的子串
+str.find(sub, start) // 从 start 开始查找子串 sub，返回起始位置，未找到返回 string::npos
+int num = stoi(str); // 将字符串转换为整数
+string str = to_string(num); // 将整数转换为字符串
+
+getline(cin, str); // 读取一行字符串，包括空格，前面的 cin 会读取到换行符，需要注意，所以要加 cin.ignore() 忽略换行符
+
+// 迭代器
+next(it) // 返回迭代器 it 的下一个位置
+prev(it) // 返回迭代器 it 的上一个位置
+
+// 算法
+sort(vec.begin(), vec.end()); // 升序排序
+sort(vec.begin(), vec.end(), greater<int>()); // 降序排序
+sort(vec.begin(), vec.end(), cmp); // 自定义排序，cmp 为比较函数
+sort(vec.begin(), vec.end(), [](int a, int b) { return a > b; }); // 自定义排序，lambda 表达式
+stable_sort(vec.begin(), vec.end()); // 稳定排序
+
+reverse(vec.begin(), vec.end()); // 反转
+min(a, b) // 返回较小值
+max(a, b) // 返回较大值
+int mn = *min_element(vec.begin(), vec.end()); // 返回最小元素
+int mx = *max_element(vec.begin(), vec.end()); // 返回最大元素
+auto it = lower_bound(vec.begin(), vec.end(), x); // 返回第一个不小于 x 的迭代器
+auto it = upper_bound(vec.begin(), vec.end(), x); // 返回第一个大于 x 的迭代器
+auto it = find(vec.begin(), vec.end(), x); // 查找元素 x，返回迭代器，不存在则返回 vec.end()
+int count = count(vec.begin(), vec.end(), x); // 统计元素 x 出现的次数
+auto it = find_if(vec.begin(), vec.end(), [](int x) { return x > 0; }); // 查找第一个满足条件的元素，返回迭代器
+int count = count_if(vec.begin(), vec.end(), [](int x) { return x > 0; }); // 统计满足条件的元素个数
+
+nth_element(vec.begin(), vec.begin() + k - 1, vec.end()); // 将第 k 小的元素放到 vec[k - 1], 并保证 vec[0..k-2] <= vec[k - 1] <= vec[k..n-1]
+fill(vec.begin(), vec.end(), x); // 将 vec 所有元素赋值为 x
+merge(vec1.begin(), vec1.end(), vec2.begin(), vec2.end(), back_inserter(vec3)); // 合并两个有序数组到 vec3
+
+// numeric
+int sum = accumulate(v.begin(), v.end(), 0); // 计算 v 中所有元素的和，初始值为 0
+int d = gcd(a, b); // 计算 a 和 b 的最大公约数
+
+// 位向量
+bitset<32> bs; // 初始化一个 32 位的位向量
+bs.set(i); // 将第 i 位设置为 1
+bs.reset(i); // 将第 i 位设置为 0
+bs.flip(i); // 将第 i 位取反
+bs.test(i); // 判断第 i 位是否为 1
+bs.count(); // 返回位向量中 1 的个数
+bs.any(); // 判断位向量中是否有 1
+bs.none(); // 判断位向量中是否全为 0
+bs.all(); // 判断位向量中是否全为 1
+
+// lambda 表达式
+auto f = [x](int y) { return x + y; }; // 定义一个 lambda 表达式，返回两个整数的和，[x] 表示捕获外部变量 x，[&] 表示按引用捕获所有外部变量，[=] 表示按值捕获所有外部变量
